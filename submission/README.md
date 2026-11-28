@@ -16,7 +16,7 @@ Snapshot of GitHub repository `shamx9ir/msc-ce893`, commit `{COMMIT}`, packed on
 | `code/` | all code, in the repository's own layout so every relative path works (see the table below) |
 | `data/original/bird/` | the BIRD dev files of the five databases used for testing (formula_1, student_club) and harness tuning (superhero, toxicology, california_schools): `dev.json` (their questions, hints and gold SQL), `dev_tables.json`, and `dev_databases/<db>/` (SQLite file + BIRD's column descriptions). The 58 BIRD train databases behind the LoRA training data are not included, because they are several GB and were only needed once to build the 3,531 verified training pairs, which are included (`code/training_data*/`, `data/processed/lora_training/`); `data/source_and_licence.txt` gives the download link and the command to rebuild them |
 | `data/processed/` | `test_questions.jsonl` (332 frozen test questions with gold SQL), `tune_questions.jsonl` (all 363 questions of the three harness-development databases; `splits/tune_ids.json` marks the 120-question subset used early on), `splits/`, and `lora_training/<adapter>/sft_tools_{train,val}.jsonl` (the exact LoRA training and validation files, with `split.json`) |
-| `models/` | the trained LoRA adapters, one folder per system; `models/README.md` says which is which and how to load them |
+{MODELS_ROW}
 | `data/source_and_licence.txt` | where every data file comes from, its licence, and how to get what is not included |
 
 Inside `code/`:
@@ -63,15 +63,26 @@ pip install pandas sqlglot scipy matplotlib jupyter
 jupyter notebook notebook/CE893_walkthrough.ipynb      then Run All
 ```
 
-**Running the systems again (needs Ollama; training needs a 16 GB NVIDIA GPU).** The code expects the BIRD
-files in `code/data/bird/`. Copy them there once:
+**Running the systems again (needs Python 3.11 or newer, Node.js 20+ and Ollama; training needs a 16 GB NVIDIA
+GPU).** Check `python --version` first: the pinned packages (e.g. pandas 3.1) do not install on Python 3.10. In
+a new terminal, activate the virtual environment again. The code expects the BIRD files in `code/data/bird/`;
+copy them there once:
 
 ```
 cd code
+.venv\Scripts\activate            (macOS/Linux: source .venv/bin/activate; create it first if needed: python -m venv .venv)
 mkdir data
 xcopy /E /I ..\data\original\bird data\bird        (macOS/Linux: cp -r ../data/original/bird data/bird)
 pip install -r requirements.txt
 ```
+
+`cube/model/` ships the models of all five databases; building DuckDB with only the two test databases, as
+`code/README.md` does, is enough for the evaluation and the demo app (the other three cubes are then unused).
+
+**Demo app and the LoRA systems.** The app lists every system and marks the ones whose Ollama model is not
+installed. The harness-only systems need only `ollama pull qwen2.5-coder:7b` (or `:14b`). The LoRA systems
+need the adapters from the separate weights download (`models/`), turned into Ollama models with
+`code/scripts/export_ollama.py` (command in `models/README.md`; needs llama.cpp and the Hugging Face base model).
 
 Then follow "Reproducing the results, 2." in `code/README.md` from the `build_duckdb.py` step (skip
 `download_bird.py`). The LoRA training files that `make_sft.py` writes are the ones in
