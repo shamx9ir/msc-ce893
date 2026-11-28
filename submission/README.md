@@ -63,15 +63,26 @@ pip install pandas sqlglot scipy matplotlib jupyter
 jupyter notebook notebook/CE893_walkthrough.ipynb      then Run All
 ```
 
-**Running the systems again (needs Ollama; training needs a 16 GB NVIDIA GPU).** The code expects the BIRD
-files in `code/data/bird/`. Copy them there once:
+**Running the systems again (needs Python 3.11 or newer, Node.js 20+ and Ollama; training needs a 16 GB NVIDIA
+GPU).** Check `python --version` first: the pinned packages (e.g. pandas 3.1) do not install on Python 3.10. In
+a new terminal, activate the virtual environment again. The code expects the BIRD files in `code/data/bird/`;
+copy them there once:
 
 ```
 cd code
+.venv\Scripts\activate            (macOS/Linux: source .venv/bin/activate; create it first if needed: python -m venv .venv)
 mkdir data
 xcopy /E /I ..\data\original\bird data\bird        (macOS/Linux: cp -r ../data/original/bird data/bird)
 pip install -r requirements.txt
 ```
+
+`cube/model/` ships the models of all five databases; building DuckDB with only the two test databases, as
+`code/README.md` does, is enough for the evaluation and the demo app (the other three cubes are then unused).
+
+**Demo app and the LoRA systems.** The app lists every system and marks the ones whose Ollama model is not
+installed. The harness-only systems need only `ollama pull qwen2.5-coder:7b` (or `:14b`). The LoRA systems
+need the adapters from the separate weights download (`models/`), turned into Ollama models with
+`code/scripts/export_ollama.py` (command in `models/README.md`; needs llama.cpp and the Hugging Face base model).
 
 Then follow "Reproducing the results, 2." in `code/README.md` from the `build_duckdb.py` step (skip
 `download_bird.py`). The LoRA training files that `make_sft.py` writes are the ones in
