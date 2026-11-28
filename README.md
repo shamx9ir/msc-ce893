@@ -10,7 +10,7 @@ dimensions. The question the project answers is:
 
 | Where to look | What it is |
 |---|---|
-| [`report/main.pdf`](report/main.pdf) | the report (module LaTeX template, title page + 10 pages) |
+| [`report/main_outline.pdf`](report/main_outline.pdf) | the final report (module LaTeX template, title page + 10 pages; full draft in [`report/main.pdf`](report/main.pdf)) |
 | [`notebook/CE893_walkthrough.ipynb`](notebook/CE893_walkthrough.ipynb) | **start here**: a guided walk through the data, the systems and the results, run from the stored results in about a minute, **without a GPU** |
 | [`notebook/CE893_evaluation.ipynb`](notebook/CE893_evaluation.ipynb) | the compact reproduction notebook: every number and figure of the report |
 | [`results/runs/`](results/runs) | the stored test runs: one line per question per system, with the model's full tool trace |

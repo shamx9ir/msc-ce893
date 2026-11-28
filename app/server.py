@@ -32,36 +32,36 @@ from .presenter import build_surface, display_query, member_info
 ROOT = Path(__file__).resolve().parent.parent
 DIST = Path(__file__).resolve().parent / "web" / "dist"
 
-# The experiment arms (README "LoRA arm" and "Schema offloading"); test-set strict accuracy from the
-# frozen runs. "profile" is the prompt profile the model was trained on (harness.prompts.PROFILES):
+# The experiment arms (README "Results"); test-set strict accuracy from the frozen no-hint runs.
+# "profile" is the prompt profile the model was trained on (harness.prompts.PROFILES):
 # lean/noschema LoRAs get the short prompt and no tool declarations, exactly as evaluate.py --profile.
 # "core" marks the four main arms that "Compare all four" runs.
 MODELS = [
     {"id": "ollama_chat/qwen2.5-coder:7b", "label": "Qwen 7B · harness", "short": "7B", "lora": False,
-     "strict": 27.7, "profile": "full", "group": "Harness only", "core": True},
+     "strict": 21.4, "profile": "full", "group": "Harness only", "core": True},
     {"id": "ollama_chat/qwen2.5-coder:14b", "label": "Qwen 14B · harness", "short": "14B", "lora": False,
-     "strict": 28.9, "profile": "full", "group": "Harness only", "core": True},
+     "strict": 27.4, "profile": "full", "group": "Harness only", "core": True},
     {"id": "ollama_chat/qwen7b-cube-lora", "label": "Qwen 7B + LoRA · harness", "short": "7B+LoRA",
-     "lora": True, "strict": 46.4, "profile": "full", "group": "Full-prompt LoRA", "core": True},
+     "lora": True, "strict": 36.7, "profile": "full", "group": "Full-prompt LoRA", "core": True},
     {"id": "ollama_chat/qwen14b-cube-lora", "label": "Qwen 14B + LoRA · harness", "short": "14B+LoRA",
-     "lora": True, "strict": 49.7, "profile": "full", "group": "Full-prompt LoRA", "core": True},
+     "lora": True, "strict": 40.7, "profile": "full", "group": "Full-prompt LoRA", "core": True},
     {"id": "ollama_chat/qwen7b-cube-lean", "label": "Qwen 7B + lean LoRA", "short": "7B lean",
-     "lora": True, "strict": 41.9, "profile": "lean", "group": "Schema in LoRA (short prompt)", "core": False},
+     "lora": True, "strict": 34.6, "profile": "lean", "group": "Schema in LoRA (short prompt)", "core": False},
     {"id": "ollama_chat/qwen7b-cube-noschema", "label": "Qwen 7B + noschema LoRA, lean prompt",
-     "short": "7B noschema", "lora": True, "strict": 44.3, "profile": "lean",
+     "short": "7B noschema", "lora": True, "strict": 37.0, "profile": "lean",
      "group": "Schema in LoRA (short prompt)", "core": False},
     {"id": "ollama_chat/qwen14b-cube-lean", "label": "Qwen 14B + lean LoRA", "short": "14B lean",
-     "lora": True, "strict": 47.6, "profile": "lean", "group": "Schema in LoRA (short prompt)", "core": False},
+     "lora": True, "strict": 40.1, "profile": "lean", "group": "Schema in LoRA (short prompt)", "core": False},
     {"id": "ollama_chat/qwen14b-cube-noschema", "label": "Qwen 14B + noschema LoRA, lean prompt",
-     "short": "14B noschema", "lora": True, "strict": 47.9, "profile": "lean",
+     "short": "14B noschema", "lora": True, "strict": 41.0, "profile": "lean",
      "group": "Schema in LoRA (short prompt)", "core": False},
     # search_values retrain (README "search_values retrain"): learned <tool_call> tokens, served with the
     # literal tool-schema template (scripts/make_literal_tools_modelfile.py).
     {"id": "ollama_chat/qwen7b-cube-sv3-nt", "label": "Qwen 7B + LoRA v3 (looks up values)", "short": "7B LoRA v3",
-     "lora": True, "strict": 47.6, "profile": "full", "group": "LoRA v3 (value lookups)", "core": False},
+     "lora": True, "strict": 41.9, "profile": "full", "group": "LoRA v3 (value lookups)", "core": False},
     {"id": "ollama_chat/qwen14b-cube-sv3-nt", "label": "Qwen 14B + LoRA v3 (looks up values)", "short": "14B LoRA v3",
-     "lora": True, "strict": 48.2, "profile": "full", "group": "LoRA v3 (value lookups)", "core": False},
-    # lean-profile retrain with the same fixes; strict is the no-hint test score (no with-hint run).
+     "lora": True, "strict": 44.9, "profile": "full", "group": "LoRA v3 (value lookups)", "core": False},
+    # lean-profile retrain with the same fixes.
     {"id": "ollama_chat/qwen14b-cube-lean-sv3", "label": "Qwen 14B + lean LoRA v3 (looks up values)",
      "short": "14B lean v3", "lora": True, "strict": 46.1, "profile": "lean", "group": "LoRA v3 (value lookups)",
      "core": False},
