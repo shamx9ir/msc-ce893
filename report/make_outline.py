@@ -1,7 +1,9 @@
-"""Builds report_outline.tex from report.tex: same structure, figures and tables, but every
-prose paragraph is replaced by bullet notes on what to write (for writing the text yourself).
+"""RETIRED (2026-11-29): report_outline.tex is now edited directly and is the only source of the
+submitted report. Running this script would overwrite those edits, so it refuses to run unless
+called with --force (kept for history only).
 
-    python report/make_outline.py && latexmk -xelatex main_outline.tex
+Originally: built report_outline.tex from report.tex: same structure, figures and tables, but every
+prose paragraph replaced by bullet notes on what to write (for writing the text yourself).
 """
 import re
 from pathlib import Path
@@ -273,4 +275,8 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
+    if "--force" not in sys.argv:
+        sys.exit("make_outline.py is retired: report_outline.tex is edited directly and this script would "
+                 "overwrite it. Pass --force only if you really want to regenerate it from report.tex.")
     main()

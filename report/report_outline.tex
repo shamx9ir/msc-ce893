@@ -309,7 +309,7 @@ Questions are answered as Cube queries from the question text alone, so the numb
 \section{Conclusion}
 Integrating a LoRA adapter trained on the 3,273-transcript, execution-verified training split while keeping the agent harness fixed yielded substantial performance gains. On unseen databases, strict accuracy rose from 21.4\% to 36.7\% for the 7B model and from 27.4\% to 40.7\% for the 14B model. Furthermore, this approach halved (7B) or cut by a third (14B) the number of model calls required per question, allowing the fine-tuned 7B model to outperform the 14B baseline.
 
-The findings demonstrate that key prompt instructions can be successfully offloaded into model weights. Transitioning to a lean prompt cut context usage to about 41\% of the full-prompt LoRA's prompt tokens while staying within 2 percentage points (not significant); however, retaining the database schema remains essential. Incorporating value lookups and trained tool-call tokens during retraining further raised strict accuracy to 41.9\% (7B) and 44.9\% (14B), with the 14B \emph{lookup LoRA, lean prompt} reaching 46.1\% (best result).
+The findings demonstrate that key prompt instructions can be successfully offloaded into model weights. Transitioning to a lean prompt cut context usage to about 41\% of the full-prompt LoRA's prompt tokens while staying within about 2 percentage points (not significant); however, retaining the database schema remains essential. Incorporating value lookups and trained tool-call tokens during retraining further raised strict accuracy to 41.9\% (7B) and 44.9\% (14B), with the 14B \emph{lookup LoRA, lean prompt} reaching 46.1\% (best result).
 
 Directions for future work include:
 \begin{itemize}[nosep,leftmargin=1.5em]
