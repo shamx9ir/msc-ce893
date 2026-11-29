@@ -96,7 +96,7 @@ Final test & All BIRD dev questions on \texttt{formula\_1} (174) and \texttt{stu
 \end{table}
 
 \subsection{Source and preparation}
-Each question in the BIRD dataset includes an English prompt, a corresponding SQLite database, and a gold SQL query. After migrating every database into DuckDB, we automatically generated Cube models based on their schema, foreign key relationships, and column descriptions provided by BIRD. To construct our training set, a rule-based translation engine converted each gold SQL query into a Cube equivalent. We retained only the query pairs whose execution outputs matched identically without producing empty results (Fig.~\ref{fig:data}a). These validated pairs were then compiled into full conversation transcripts featuring the exact system prompt of the harness, the initial user prompt, and sequential tool executions: \texttt{run\_query} followed by \texttt{submit\_answer}. Additionally, 769 of these transcripts incorporated an initial \texttt{search\_values} call to retrieve filtered text values. Hints from BIRD were preserved in the user messages during training, whereas they were omitted during evaluation. Finally, loss computation was restricted strictly to the assistant's turns.
+Each question in the BIRD dataset includes an English prompt, a corresponding SQLite database, and a gold SQL query. After migrating every database into DuckDB, we automatically generated Cube models based on their schema, foreign key relationships, and column descriptions provided by BIRD. To construct our training set, a rule-based translation engine converted each gold SQL query into a Cube equivalent. We retained only the query pairs whose execution outputs matched (strict or relaxed, allowing extra columns) without producing empty results (Fig.~\ref{fig:data}a). These validated pairs were then compiled into full conversation transcripts featuring the exact system prompt of the harness, the initial user prompt, and sequential tool executions: \texttt{run\_query} followed by \texttt{submit\_answer}. Additionally, 769 of these transcripts incorporated an initial \texttt{search\_values} call to retrieve filtered text values. Hints from BIRD were preserved in the user messages during training, whereas they were omitted during evaluation. Finally, loss computation was restricted strictly to the assistant's turns.
 
 
 \begin{figure}[!htbp]
@@ -107,13 +107,13 @@ Each question in the BIRD dataset includes an English prompt, a corresponding SQ
 \end{figure}
 
 \subsection{Data quality and limitations}
-The translator is restricted to SQL constructs supported by Cube, meaning the training corpus excludes subqueries, CASE expressions, arithmetic, and string slicing. Consequently, the 30\% of test questions requiring these features fall outside the capability of any Cube query, placing an upper performance limit of 231/332 on the test set for this framework. Additionally, discrepancies and tied results exist within the BIRD benchmark's reference SQL. Evaluation relies on matching the expected output rows, allowing any functionally accurate Cube query to be marked correct. Finally, the ten largest databases in the training set (exceeding 600\,MB) were excluded.
+The translator is restricted to SQL constructs supported by Cube, meaning the training corpus excludes subqueries, CASE expressions, arithmetic, and string slicing. Consequently, about 30\% of test questions require these features or hit edge cases such as ties, placing the rule-based translator's relaxed ceiling on the test set at 231/332. Additionally, discrepancies and tied results exist within the BIRD benchmark's reference SQL. Evaluation relies on matching the expected output rows, allowing any functionally accurate Cube query to be marked correct. Finally, the ten largest databases in the training set (exceeding 600\,MB) were excluded.
 
 
 \section{Method}\label{sec:method}
 
 \subsection{Base model and baseline}
-Both experimental setups employ the Qwen2.5-Coder-7B-Instruct and -14B-Instruct architectures, served as Q4\_K\_M GGUF format through Ollama with zero temperature and a context window of 16,384 tokens. Serving as the baseline, the agent harness was refined across five iterations using strictly the tuning databases (Fig.~\ref{fig:versions}). Version 2 introduced four worked examples alongside rules targeted at common error patterns; versions 3 through 4.2 integrated numerical and date field value lookups, schema linking (wherein matching field names are provided in the user prompt), repeated-call prevention, and pre-submission column verification. Version 4.2 was finalised and frozen prior to initiating any LoRA fine-tuning runs.
+Both experimental setups employ the Qwen2.5-Coder-7B-Instruct and -14B-Instruct architectures~\cite{hui2024qwen25coder}, served as Q4\_K\_M GGUF format through Ollama with zero temperature and a context window of 16,384 tokens. Serving as the baseline, the agent harness was refined across five iterations using strictly the tuning databases (Fig.~\ref{fig:versions}). Version 2 introduced four worked examples alongside rules targeted at common error patterns; versions 3 through 4.2 integrated numerical and date field value lookups, schema linking (wherein matching field names are provided in the user prompt), repeated-call prevention, and pre-submission column verification. Version 4.2 was finalised and frozen prior to initiating any LoRA fine-tuning runs.
 
 
 \begin{figure}[!htbp]
@@ -125,7 +125,7 @@ Both experimental setups employ the Qwen2.5-Coder-7B-Instruct and -14B-Instruct 
 
 \FloatBarrier
 \subsection{Chosen method}
-Fine-tuning is conducted via QLoRA~\cite{dettmers2023qlora} utilising PEFT~\cite{peft}, where rank-16 adapters are attached to all attention and MLP layers while the underlying base model remains frozen in 4-bit NF4 (Fig.~\ref{fig:method}). Upon completion of training, each adapter is merged with the base model, converted into GGUF format via llama.cpp~\cite{llamacpp}, and quantised to Q4\_K\_M to match the base setup. By preserving the base model's original chat template, the evaluation strictly isolates the influence of the adapter. To evaluate how effectively model weights can internalise prompt instructions, two additional adapter variants were trained per model size using reduced prompts: the lean variant strips out the query guide, worked examples, and tool JSON schemas, while offering an abbreviated schema; the noschema variant omits schema definitions entirely. Because operating without a schema requires prior exposure to target structures, the noschema training set was augmented with roughly 1,300 synthetic template questions covering the two evaluation databases, explicitly avoiding any BIRD dev questions or SQL.
+Fine-tuning is conducted via QLoRA~\cite{dettmers2023qlora} utilising PEFT~\cite{peft}, where rank-16 adapters are attached to all attention and MLP layers while the underlying base model remains frozen in 4-bit NF4 (Fig.~\ref{fig:method}). Upon completion of training, each adapter is merged with the base model, converted into GGUF format via llama.cpp~\cite{llamacpp}, and quantised to Q4\_K\_M to match the base setup. By preserving the base model's original chat template, the evaluation strictly isolates the influence of the adapter. To evaluate how effectively model weights can internalise prompt instructions, two additional adapter variants were trained per model size using reduced prompts: the lean variant strips out the query guide, worked examples, and tool JSON schemas, while offering an abbreviated schema; the noschema variant trains on the 58 BIRD databases with the lean prompt plus 1,300 synthetic template questions without any schema for the two evaluation databases, explicitly avoiding any BIRD dev questions or SQL.
 
 
 \begin{figure}[!htbp]
@@ -136,7 +136,7 @@ Fine-tuning is conducted via QLoRA~\cite{dettmers2023qlora} utilising PEFT~\cite
 \end{figure}
 
 \subsection{Implementation details}
-Table~\ref{tab:settings} lists the settings. The code covers the harness, data preparation and training, the stored runs with a notebook that recomputes every number and figure, and a working demo app showing the agent's answers as Highcharts charts on an A2UI surface; the README gives run instructions and pinned versions.
+Table~\ref{tab:settings} lists the settings. The code covers the harness, data preparation and training, the stored runs with a notebook that recomputes every number and figure, and a working demo app showing the agent's answers as Highcharts charts on an A2UI surface~\cite{a2ui}; the README gives run instructions and pinned versions.
 
 \section{Experiments}
 
@@ -170,12 +170,12 @@ Hardware & one RTX 5070 Ti (16\,GB), 32\,GB RAM, Windows; training 5.3\,h (7B) a
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.58\linewidth]{figures/fig06_training.pdf}
-\caption{Training progress for all six adapters. The loss drops within the first quarter epoch and then stays flat; validation loss on the three held-out databases follows it, so the adapters did not overfit. Lean and noschema adapters start higher because the model has never seen those short prompts.}
+\caption{Training progress for the six prompt-profile adapters. The loss drops within the first quarter epoch and then stays flat; validation loss on the three held-out databases follows it, so the adapters did not overfit. Lean and noschema adapters start higher because the model has never seen those short prompts.}
 \label{fig:training}
 \end{figure}
 
 \subsection{Evaluation data and measures}
-332 test questions from two databases unseen in training and tuning (218 simple, 91 moderate, 23 challenging; 77\% need a join). The model sees only the question, without BIRD's hint. Strict execution accuracy is primary because a correct Cube query can look nothing like the gold SQL, so rows are compared; tokens, steps and latency measure the cost side of the RQ (Table~\ref{tab:measures}).
+332 test questions from two databases unseen in training and tuning (218 simple, 91 moderate, 23 challenging; 78\% need a join). The model sees only the question, without BIRD's hint. Strict execution accuracy is primary because a correct Cube query can look nothing like the gold SQL, so rows are compared; tokens, steps and latency measure the cost side of the RQ (Table~\ref{tab:measures}).
 
 
 \begin{table}[!htbp]
@@ -212,7 +212,7 @@ The test split and scoring were frozen first, and the harness was tuned on tunin
 \begin{table}[!htbp]
 \centering
 \footnotesize
-\caption{Main results on the 332 held-out test questions . Tok./q: prompt tokens per question. $p$: McNemar, strict, against the harness-only arm of the same size.}
+\caption{Main results on the 332 held-out test questions. Tok./q: prompt tokens per question. $p$: McNemar, strict, against the harness-only arm of the same size.}
 \label{tab:main}
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}Xrrrrcrr@{}}
@@ -281,7 +281,7 @@ The 7B baseline makes about two value lookups and has about one call rejected by
 
 
 \subsection{Resource use}
-Training took 5.3\,h (7B) and 9.0\,h (14B) on one 16\,GB GPU (2--3\,h for the lean setup) and converged within half an epoch (Fig.~\ref{fig:training}). The merged adapter adds no inference cost and halves the model calls per question (4.1 to 2.1 at 7B), so prompt tokens halve and model time per question falls from 3.5 to 1.3\,s (p90: 6.8 to 1.7\,s). Output speed is unchanged (105--120 tokens/s at 7B, 60--67 at 14B), so the saving comes from fewer, shorter calls, partly because the adapter skips \texttt{search\_values} (1\% of questions vs 92\%).
+Training took 5.3\,h (7B) and 9.0\,h (14B) on one 16\,GB GPU (2--3\,h for the lean setup) and converged within half an epoch (Fig.~\ref{fig:training}). The merged adapter adds no inference cost and halves the model calls per question (4.1 to 2.1 at 7B), so prompt tokens halve and model time per question falls from 3.5 to 1.3\,s (p90: 6.8 to 1.7\,s). Output throughput stays similar (102--121 tokens/s at 7B, 60--67 at 14B), so the saving comes from fewer, shorter calls, partly because the adapter skips \texttt{search\_values} (1\% of questions vs 92\%).
 
 
 \section{Discussion}\label{sec:discussion}
@@ -309,7 +309,7 @@ Questions are answered as Cube queries from the question text alone, so the numb
 \section{Conclusion}
 Integrating a LoRA adapter trained on the 3,273-transcript, execution-verified training split while keeping the agent harness fixed yielded substantial performance gains. On unseen databases, strict accuracy rose from 21.4\% to 36.7\% for the 7B model and from 27.4\% to 40.7\% for the 14B model. Furthermore, this approach halved (7B) or cut by a third (14B) the number of model calls required per question, allowing the fine-tuned 7B model to outperform the 14B baseline.
 
-The findings demonstrate that key prompt instructions can be successfully offloaded into model weights. Transitioning to a lean prompt reduced context usage to 40\% of the original prompt tokens while maintaining accuracy within approximately 2 percentage points (a non-significant difference); however, retaining the database schema remains essential. Incorporating value lookups and trained tool-call tokens during retraining further enhanced strict accuracy, reaching 41.9\% for the 7B variant and 44.9\% for the 14B model. The 14B \emph{lookup LoRA, lean prompt} reached 46.1\%, the best result.
+The findings demonstrate that key prompt instructions can be successfully offloaded into model weights. Transitioning to a lean prompt cut context usage to about 41\% of the full-prompt LoRA's prompt tokens while staying within about 2 percentage points (not significant); however, retaining the database schema remains essential. Incorporating value lookups and trained tool-call tokens during retraining further raised strict accuracy to 41.9\% (7B) and 44.9\% (14B), with the 14B \emph{lookup LoRA, lean prompt} reaching 46.1\% (best result).
 
 Directions for future work include:
 \begin{itemize}[nosep,leftmargin=1.5em]
@@ -321,7 +321,7 @@ Directions for future work include:
 
 \smallskip\noindent{\footnotesize\textbf{Generative AI declaration.} I used Claude Code (Anthropic, Claude Opus 5.5) to help write and debug the code (harness, data conversion, training, evaluation, demo app, figures) and to draft the bullet pointed report's structure. I reviewed all code, re-ran the evaluation from the stored runs, checked every number against the run files and wrote the final text myself.\par}
 
-{\scriptsize
+{\fontsize{6.6}{7.6}\selectfont
 \let\oldthebibliography\thebibliography
 \renewcommand\thebibliography[1]{\oldthebibliography{#1}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}
 \setlength{\multicolsep}{0pt}\begin{multicols}{2}[\oldsection*{References}]\renewcommand{\section}[2]{}\setlength{\parskip}{0pt}\bibliographystyle{ce893}

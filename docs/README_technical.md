@@ -174,15 +174,15 @@ without it Ollama would quantise, but Ollama 0.40 cannot make Q4_K_M, so we used
 
 ### search_values retrain (7B and 14B, 2026-11-21/22)
 
-The first adapters almost stopped calling `search_values` (7B: 1 of 332 test questions, 14B: 0; harness-only 92%),
+The first adapters almost stopped calling `search_values` (7B: 3 of 332 test questions without hint, 1 with hint; 14B: 0; harness-only 92%),
 because only 769 of the 3,531 training examples (22%) had a lookup. Fixing that took three changes; the last
-retrain (sv3) beats the original 7B LoRA by 6.3 points strict without the hint.
+retrain (sv3) beats the original 7B LoRA by 5.2 points strict without the hint (6.3 against the same-template `lora-nt` run).
 
 **1. Data** (`scripts/add_value_searches_v2.py`). A lookup for every string `equals` filter on a text column
 (2,386 of 3,531 examples, 68%), searched with a short lower-case word rather than the stored value; 312 recovery
-examples (first `run_query` with a plausible wrong spelling, 0 rows, `search_values`, corrected query); and in
-sv3 (`--second-filter-share 0.5`) 202 more where the first lookup was right and the empty result comes from a
-*second* filter, so the model searches the other filter instead of repeating itself. Deliberately wrong turns are
+examples in sv2 (first `run_query` with a plausible wrong spelling, 0 rows, `search_values`, corrected query); and in
+sv3 (`--second-filter-share 0.5`) second-filter recoveries where the first lookup was right and the empty result comes from a
+*second* filter (480 recovery examples in total), so the model searches the other filter instead of repeating itself. Deliberately wrong turns are
 marked `"train": false` (context only, no loss).
 
 **2. Untrained tool tokens** (`train_lora.py --train-tokens "<tool_call>,</tool_call>"`). In

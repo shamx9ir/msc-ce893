@@ -90,8 +90,8 @@ def fig_glance():
         "Qwen2.5-Coder 7B/14B\nprompt + 3 Cube tools\n\nA: base model\nB: base + LoRA adapter",
         color=C_L, fill="#fdf0ea", fs=6.8)
     box(ax, 3.78, 0.15, 1.6, 1.5, "Cube query",
-        '{"measures":\n ["races.count"],\n "filters": [{\n  "member":\n  "circuits.country",\n  "values":["Italy"]}]}',
-        fs=6.0, mono=True)
+        '{"measures":\n ["races.count"],\n "filters": [{\n  "member":\n   "circuits.country",\n  "operator":"equals",\n  "values":["Italy"]}]}',
+        fs=5.3, mono=True)
     box(ax, 5.66, 0.15, 1.32, 1.5, "Answer", "", color=C_OK, fill="#e9f7f1")
     ax.text(6.32, 0.95, "95", ha="center", va="center", fontsize=20, fontweight="bold", color=INK)
     ax.text(6.32, 0.55, "races (chart / table\nin the demo app)", ha="center", va="center", fontsize=6.3,
@@ -239,7 +239,7 @@ def fig_method():
             fontsize=7, fontweight="bold", color=INK)
     rows = [("full", "query guide + examples | tool JSON schemas | full Cube schema | linked fields", C_L),
             ("lean", "one line naming the tools | compact schema (no measure lines) | linked fields", C_LEAN),
-            ("noschema", "database name only (schema learned from 1,300 synthetic q on the test dbs)", C_NS)]
+            ("noschema", "database name only (test dbs from 1,300 synthetic q; BIRD train dbs use lean)", C_NS)]
     for i, (n, d, c) in enumerate(rows):
         yy = 0.47 - i * 0.2
         ax.add_patch(FancyBboxPatch((0.02, yy), 0.75, 0.15, boxstyle="round,pad=0.005,rounding_size=0.03",
@@ -392,24 +392,25 @@ def fig_outputs(wide=False):
         for j, run in enumerate([a, b]):
             ax = fig.add_subplot(gs[i, j])
             ax.axis("off")
-            ax.set_xlim(0, 1)
-            ax.set_ylim(0, 1)
+            ax.set_xlim(-0.01, 1.01)
+            ax.set_ylim(-0.02, 1.02)
             row = A.test_run(run).loc[qid]
             ok = bool(row["correct"])
             ec = C_OK if ok else C_BAD
-            ax.add_patch(FancyBboxPatch((0, 0), 1, 0.86, boxstyle="round,pad=0.004,rounding_size=0.015",
+            ax.add_patch(FancyBboxPatch((0, 0.01), 1, 0.85, boxstyle="round,pad=0.004,rounding_size=0.015",
                                         fc="#fafaf8", ec=ec, lw=1.1, transform=ax.transAxes))
             ax.text(0.02, 0.82, f"{A.TEST_RUNS[run][1]}:  " + ("correct" if ok else "wrong"),
                     fontsize=7, fontweight="bold", color=ec, va="top")
             y = 0.74
             step = 0.092 if wide else 0.071
+            min_y = 0.11 if wide else 0.09
             for kind, t in _trace_lines(row, width=55, max_rows=5 if wide else 7):
+                if y < min_y:
+                    ax.text(0.02, y, "  ...", fontsize=5.5, family="DejaVu Sans Mono", va="top", color=MUTED)
+                    break
                 ax.text(0.02, y, t, fontsize=6.0, family="DejaVu Sans Mono", va="top",
                         color=INK if kind == "call" else "#5f5e5a")
                 y -= step
-                if y < 0.06:
-                    ax.text(0.02, y, "  ...", fontsize=5.5, family="DejaVu Sans Mono", va="top", color=MUTED)
-                    break
             if j == 0:
                 q = textwrap.shorten(row["question"], 125, placeholder=" ...")
                 ax.text(0.0, 1.08, title, fontsize=7.4, fontweight="bold", va="top",
@@ -445,3 +446,5 @@ if __name__ == "__main__":
               fig_main, fig_offload, fig_outputs, fig_errors]:
         f()
         print("drew", f.__name__)
+    fig_outputs(wide=True)
+    print("drew fig_outputs(wide=True)")
