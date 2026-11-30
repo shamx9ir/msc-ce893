@@ -24,7 +24,7 @@ import re
 from datetime import datetime
 
 A2UI_VERSION = "v0.9"
-CATALOG_ID = "https://github.com/shamx9ir/msc-ce893/app/catalog.json"
+CATALOG_ID = "https://ce893.example/app/catalog.json"
 
 MAX_CHART_POINTS = 40      # categories on a bar chart (the table keeps all rows)
 MAX_NUMERIC_POINTS = 150  # columns on a numeric axis such as years

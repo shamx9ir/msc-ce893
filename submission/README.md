@@ -5,7 +5,7 @@
 The project compares the same agent with prompt engineering alone ("harness only") against the same agent with a
 LoRA adapter, and tests how much of the prompt the adapter can take over.
 
-Snapshot of GitHub repository `shamx9ir/msc-ce893`, commit `{COMMIT}`, packed on {DATE}.
+Packed on {DATE}.
 
 ## What is where
 
