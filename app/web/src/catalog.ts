@@ -17,7 +17,7 @@ import {z} from 'zod';
 import {A2uiLitElement, basicCatalog} from '@a2ui/lit/v0_9';
 import {Catalog, DynamicNumberSchema, DynamicValueSchema, type ComponentApi} from '@a2ui/web_core/v0_9';
 
-export const CATALOG_ID = 'https://github.com/shamx9ir/msc-ce893/app/catalog.json';
+export const CATALOG_ID = 'https://ce893.example/app/catalog.json';
 
 // ---- HighchartsChart ----------------------------------------------------------------------
 
